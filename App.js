@@ -541,4 +541,15 @@ class PharmaVerifyApp {
 }
 
 // Expose global instance for HTML event handlers
+const pendingAppCalls = (window.app && window.app.__pvQueue) || [];
 window.app = new PharmaVerifyApp();
+
+for (const { path, args } of pendingAppCalls) {
+  try {
+    const method = path[path.length - 1];
+    const owner = path.slice(0, -1).reduce((obj, key) => obj?.[key], window.app);
+    owner?.[method]?.(...args);
+  } catch (err) {
+    console.error('Failed to replay early app call', path.join('.'), err);
+  }
+}
