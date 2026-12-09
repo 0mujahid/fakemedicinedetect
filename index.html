@@ -33,6 +33,30 @@
       }
     }
   </script>
+
+  <!-- Queues inline onclick calls (e.g. app.ui.setTab) made before the App.js module finishes loading -->
+  <script>
+    (function () {
+      var queue = [];
+      function stub(path) {
+        return new Proxy(function () {}, {
+          get: function (_, key) {
+            if (key === '__pvQueue') return queue;
+            if (typeof key === 'symbol') return undefined;
+            return stub(path.concat(key));
+          },
+          apply: function (_, __, args) { queue.push({ path: path, args: args }); }
+        });
+      }
+      window.app = stub([]);
+    })();
+  </script>
+
+  <!-- Vercel Web Analytics -->
+  <script>
+    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+  </script>
+  <script defer src="/_vercel/insights/script.js"></script>
 </head>
 
 <body class="theme-pharma min-h-screen flex flex-col font-sans antialiased">
@@ -1121,6 +1145,6 @@
   </div>
 
   <!-- ================= MODULAR ES6 CLASSES ================= -->
-  <script type="module" src="./App.js?v=20261209k"></script>
+  <script type="module" src="./App.js?v=20261210a"></script>
 </body>
 </html>
