@@ -1,0 +1,4 @@
+.dev-data/
+.env*.local
+__pycache__/
+**/api/config.local.php

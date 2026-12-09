@@ -1,0 +1,11 @@
+{
+  "name": "fakemedicinedetect",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "PharmaVerify - AI medicine packaging verification (static frontend, PHP/MySQL API, Python model service)",
+  "scripts": {
+    "dev": "node dev-server.mjs",
+    "start": "node dev-server.mjs"
+  }
+}
