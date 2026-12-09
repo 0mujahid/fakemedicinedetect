@@ -1,4 +1,8 @@
-const MODEL_API_URL = window.PHARMAVERIFY_MODEL_API || 'http://127.0.0.1:8001';
+// On localhost the Python model service is called directly. On any hosted preview or server the
+// browser cannot reach its loopback port, so requests go through the same-origin PHP bridge.
+const isLocalhost = ['localhost', '127.0.0.1'].includes(location.hostname);
+const MODEL_API_URL = window.PHARMAVERIFY_MODEL_API || (isLocalhost ? 'http://127.0.0.1:8001' : null);
+const modelUrl = (route) => (MODEL_API_URL ? `${MODEL_API_URL}/${route}` : `./api/model.php?route=${route}`);
 
 export class VisionEngine {
   constructor(store, ui) {
@@ -9,7 +13,7 @@ export class VisionEngine {
   /** Stays silent when the model API is ready; shows a warning only if it is offline. */
   async checkModelConnection() {
     try {
-      const response = await fetch(`${MODEL_API_URL}/health`, { cache: 'no-store' });
+      const response = await fetch(modelUrl('health'), { cache: 'no-store' });
       const result = await response.json();
       if (!response.ok || !result.ok) throw new Error('Model is not loaded');
     } catch {
@@ -134,7 +138,7 @@ export class VisionEngine {
       document.getElementById(stepIds[0]).className = 'flex items-center gap-3 text-xs font-bold text-emerald-600 dark:text-emerald-400';
       const formData = new FormData();
       formData.append('file', sample.sourceFile, sample.sourceFile.name || 'medicine-packaging.jpg');
-      const response = await fetch(`${MODEL_API_URL}/predict`, { method: 'POST', body: formData });
+      const response = await fetch(modelUrl('predict'), { method: 'POST', body: formData });
       const prediction = await response.json().catch(() => ({}));
       if (!response.ok) {
         const detail = typeof prediction.detail === 'string'
