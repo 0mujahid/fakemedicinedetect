@@ -182,9 +182,12 @@ export class VisionEngine {
     } catch (error) {
       processing.classList.add('hidden');
       idle.classList.remove('hidden');
+      const isNetworkError = error instanceof TypeError;
       const message = error.code === 'not_medicine_package'
         ? (this.store.i18n[this.store.lang].notMedicinePackage || error.message)
-        : (error.message || 'Model prediction failed. Check the model service.');
+        : isNetworkError
+          ? 'The medicine check service is offline. Package verification is unavailable right now.'
+          : (error.message || 'Model prediction failed. Check the model service.');
       if (error.code === 'not_medicine_package') {
         const warningBanner = document.getElementById('clarity-warning-banner');
         warningBanner.classList.remove('hidden');

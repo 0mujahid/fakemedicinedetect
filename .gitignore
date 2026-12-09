@@ -1,0 +1,3 @@
+.dev-data/
+.env*.local
+__pycache__/
